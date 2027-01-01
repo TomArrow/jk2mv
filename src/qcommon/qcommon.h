@@ -801,6 +801,7 @@ modules of the program.
 cvar_t *Cvar_Get( const char *var_name, const char *var_value, int flags );
 cvar_t *Cvar_GetRenderer( const char *var_name, const char *var_value, int flags );
 cvar_t *Cvar_Get( const char *var_name, const char *var_value, int flags, qboolean isVmCall );
+qboolean	Cvar_MustHide(const cvar_t* cvar);
 // creates the variable if it doesn't exist, or returns the existing one
 // if it exists, the value will not be changed, but flags will be ORed in
 // that allows variables to be unarchived without needing bitflags
@@ -1321,6 +1322,7 @@ const char		*Z_StringPoolAdd(stringPool_t * pool, const char * string);
 void		Info_Print( const char *s );
 
 void		Com_BeginRedirect (char *buffer, size_t buffersize, void (*flush)(char *), qboolean silent);
+qboolean	Com_OutputRedirected ();
 void		Com_EndRedirect( void );
 void 		QDECL Com_Printf( PRINTF_FORMAT_STRING const char *fmt, ... ) __attribute__ ((format (printf, 1, 2)));
 void		QDECL Com_Printf_Ext( qboolean extendedColors, PRINTF_FORMAT_STRING const char *msg, ... ) __attribute__ ((format (printf, 2, 3)));

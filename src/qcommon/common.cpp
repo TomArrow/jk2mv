@@ -202,6 +202,11 @@ void Com_EndRedirect (void)
 	rd_flush = NULL;
 }
 
+qboolean Com_OutputRedirected()
+{
+	return (qboolean)(rd_buffer || rd_flush || rd_buffersize);
+}
+
 static void Com_Puts_Ext( qboolean extendedColors, qboolean skipNotify, const char *msg )
 {
 	const char *p = msg;
@@ -4197,19 +4202,32 @@ printHelpResult_t Com_PrintHelp(const char* name, printf_t print, bool printNotF
 		const char* const quote1 = cvar->type == CVART_STRING ? "\"" : "";
 		const char* const quote2 = cvar->type == CVART_STRING ? "^7\"" : "^7";
 		if (cvar->latchedString != NULL) {
-			const char* const combined =
+			const char* combined =
 				va("Current: %s" S_COLOR_VAL "%s%s (Latched: %s" S_COLOR_VAL "%s%s)\n",
 					quote1, cvar->string, quote2, quote1, cvar->latchedString, quote2);
+			if (Cvar_MustHide(cvar)) {
+				combined = "(hidden)";
+			}
 			if (strlen(combined) < printWidth) {
 				print(combined);
 			}
 			else {
-				print("Current: %s" S_COLOR_VAL "%s%s\n", quote1, cvar->string, quote2);
-				print("Latched: %s" S_COLOR_VAL "%s%s\n", quote1, cvar->latchedString, quote2);
+				if (Cvar_MustHide(cvar)) {
+					print("Current: %s" S_COLOR_VAL "(hidden)%s\n", quote1, quote2);
+					print("Latched: %s" S_COLOR_VAL "(hidden)%s\n", quote1, quote2);
+				} else{
+					print("Current: %s" S_COLOR_VAL "%s%s\n", quote1, cvar->string, quote2);
+					print("Latched: %s" S_COLOR_VAL "%s%s\n", quote1, cvar->latchedString, quote2);
+				}
 			}
 		}
 		else {
-			print("Current: %s" S_COLOR_VAL "%s" S_COLOR_HELP "%s\n", quote1, cvar->string, quote2);
+			if (Cvar_MustHide(cvar)) {
+				print("Current: %s" S_COLOR_VAL "(hidden)" S_COLOR_HELP "%s\n", quote1, quote2);
+			}
+			else {
+				print("Current: %s" S_COLOR_VAL "%s" S_COLOR_HELP "%s\n", quote1, cvar->string, quote2);
+			}
 		}
 	}
 

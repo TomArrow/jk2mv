@@ -427,7 +427,7 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 	if (!strcmp(value, var->string)) {
 
 		if ( (var->flags & CVAR_LATCH) && var->latchedString ) {
-			Com_Printf("Cvar %s is no longer latched to \"%s\".\n", var->name, var->latchedString);
+			Com_Printf("Cvar %s is no longer latched to \"%s\".\n", var->name, Cvar_MustHide(var) ? "(hidden)" : var->latchedString);
 			Z_Free ((void *)var->latchedString);
 			var->latchedString = NULL;
 			var->modified = qtrue;
@@ -660,10 +660,10 @@ printfBounds_t* Cvar_PrintFirstHelpLine(const char* var_name, printf_t print, bo
 	}
 	Cvar_PrintTypeAndRange(var_name, print, " ^7<", ">");
 	if (withValue) {
-		boundsRet = print(" ^7%s" S_COLOR_VAL "%s^7%s (default: %s" S_COLOR_VAL "%s^7%s)\n", q, var->string, q, q, var->resetString, q);
+		boundsRet = print(" ^7%s" S_COLOR_VAL "%s^7%s (default: %s" S_COLOR_VAL "%s^7%s)\n", q, Cvar_MustHide(var) ? "(hidden)" : var->string, q, q, Cvar_MustHide(var) ? "(hidden)" : var->resetString, q);
 	}
 	else {
-		boundsRet = print(" ^7(default: %s" S_COLOR_VAL "%s^7%s)\n", q, var->resetString, q);
+		boundsRet = print(" ^7(default: %s" S_COLOR_VAL "%s^7%s)\n", q, Cvar_MustHide(var) ? "(hidden)" : var->resetString, q);
 	}
 	if (boundsRet && hadBounds) {
 		bounds.w = (boundsRet->x + boundsRet->w) - bounds.x;
@@ -822,6 +822,12 @@ Handles variable inspection and changing from the console
 */
 
 void Cvar_Print (cvar_t *v) {
+
+	if (Cvar_MustHide(v)) {
+		Com_Printf ("\"%s\" is:(hidden) ", v->name);
+		return;
+	}
+
 	Com_Printf ("\"%s\" is:\"%s" S_COLOR_WHITE "\" ", v->name, v->string);
 
 	if (strcmp(v->string, v->resetString))
@@ -846,11 +852,11 @@ qboolean Cvar_Command( void ) {
 	// perform a variable print or set
 	if ( Cmd_Argc() == 1 )
 	{
-/*		if (v->flags & CVAR_INTERNAL) // don't display
+		if (Cvar_MustHide(v)) // don't display
 		{
 			return qtrue;
 		}
-*/
+
 		Cvar_Print( v );
 		return qtrue;
 	}
@@ -1397,6 +1403,18 @@ void	Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultVa
 	Cvar_Update( vmCvar );
 }
 
+/*
+=====================
+Cvar_MustHide
+
+whether we must hide an internal cvar when it otherwise wouldn't be hidden.
+e.g. for rcon users. they may set passwords but they can't read them.
+only the actual server owner can.
+=====================
+*/
+qboolean	Cvar_MustHide(const cvar_t* cvar) {
+	return (qboolean)( (cvar->flags & CVAR_INTERNAL) && Com_OutputRedirected());
+}
 
 /*
 =====================
@@ -1427,7 +1445,7 @@ void	Cvar_Update( vmCvar_t *vmCvar ) {
 	// bk001129 - mismatches.
 	if ( strlen(cv->string)+1 > MAX_CVAR_VALUE_STRING )
 	  Com_Printf( "Cvar_Update: src \"%s\" length %d exceeds MAX_CVAR_VALUE_STRING\n",
-		  cv->string,
+		  Cvar_MustHide(cv) ? "(hidden)" : cv->string,
 		  (int)strlen(cv->string) );
 	// bk001212 - Q_strncpyz guarantees zero padding and dest[MAX_CVAR_VALUE_STRING-1]==0
 	// bk001129 - paranoia. Never trust the destination string.
