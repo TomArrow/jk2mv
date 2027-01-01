@@ -15,6 +15,10 @@ int			cvar_numIndexes;
 #define FILE_HASH_SIZE		256
 static	cvar_t*		hashTable[FILE_HASH_SIZE];
 
+extern	cvar_t* sv_rconUser; 
+const char* SV_ByRconUser(const char* normal);
+void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon); 
+
 cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force);
 
 /*
@@ -327,6 +331,10 @@ cvar_t *Cvar_Get( const char *var_name, const char *var_value, int flags, qboole
 #endif
 	var->resetString = CopyString( var_value );
 
+	if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
+		SV_PrintRconUser(va("Cvar %s was created and set to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+	}
+
 	// link the variable in
 	var->next = cvar_vars;
 	cvar_vars = var;
@@ -432,6 +440,9 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 			var->latchedString = NULL;
 			var->modified = qtrue;
 			var->modificationCount++;
+			if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
+				SV_PrintRconUser(va("Cvar %s was unlatched back to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+			}
 		}
 
 		return var;
@@ -474,7 +485,10 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 			Com_Printf ("%s will be changed to \"%s\" upon restarting.\n", var_name, value);
 			var->latchedString = CopyString(value);
 			var->modified = qtrue;
-			var->modificationCount++;
+			var->modificationCount++; 
+			if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
+				SV_PrintRconUser(va("Cvar %s was latched to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->latchedString, "%s"), qtrue);
+			}
 			return var;
 		}
 
@@ -520,6 +534,10 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 		Com_Printf("%s cvar overflow, integer value will be %d.\n", var_name, var->integer);
 	}
 #endif
+
+	if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
+		SV_PrintRconUser(va("Cvar %s was changed to '%s' by %s",var->name,(var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+	}
 
 	return var;
 }

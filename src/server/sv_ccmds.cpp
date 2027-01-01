@@ -12,6 +12,25 @@ extern std::vector<std::unique_ptr<bufferedMessageContainer_t>> demoPreRecordBuf
 extern std::map<std::string, std::string> demoMetaData[MAX_CLIENTS];
 #endif
 
+
+const char* SV_ByRconUser(const char* normal) {
+	if (sv_rconUser->string[0] == '\0') {
+		return normal ? normal : "";
+	}
+	else {
+		return va(" by %s", sv_rconUser->string);
+	}
+}
+void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon) {
+	const char* msg;
+	if (sv_rconUser->string[0] == '\0' && onlyIfRcon) {
+		return;
+	}
+	msg = va(mask, sv_rconUser->string[0] == '\0' ? "admin" : sv_rconUser->string);
+	SV_SendServerCommand(NULL, va("print \"%s\n\"",msg));
+}
+
+
 /*
 ===============================================================================
 
@@ -190,6 +209,8 @@ static void SV_Map_f( void ) {
 		return;
 	}
 
+	SV_PrintRconUser("Map change was initialized by %s", qtrue);
+
 	// force latched values to get set
 	Cvar_Get ("g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH );
 
@@ -287,6 +308,9 @@ static void SV_MapRestart_f( void ) {
 	else {
 		delay = 5;
 	}
+
+	SV_PrintRconUser("Map restart was initialized by %s",qtrue);
+
 	if( delay && (!Cvar_VariableValue("g_doWarmup") || Cvar_VariableValue("g_gametype") == GT_TOURNAMENT) ) {
 		sv.restartTime = sv.time + delay * 1000;
 		SV_SetConfigstring( CS_WARMUP, va("%i", sv.restartTime) );
@@ -471,7 +495,7 @@ static void SV_KickByName( const char *name )
 				{
 					continue;
 				}
-				SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+				SV_DropClient( cl, va("%s%s",SV_GetStripEdString("SVINGAME", "WAS_KICKED"),SV_ByRconUser(NULL)));	// "was kicked" );
 				cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 			}
 		}
@@ -487,7 +511,7 @@ static void SV_KickByName( const char *name )
 				{
 					continue;
 				}
-				SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+				SV_DropClient( cl, va("%s%s", SV_GetStripEdString("SVINGAME","WAS_KICKED"), SV_ByRconUser(NULL)));	// "was kicked" );
 				cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 			}
 		}
@@ -496,11 +520,11 @@ static void SV_KickByName( const char *name )
 	if( cl->netchan.remoteAddress.type == NA_LOOPBACK )
 	{
 //		SV_SendServerCommand(NULL, "print \"%s\"", "Cannot kick host player\n");
-		SV_SendServerCommand(NULL, "print \"%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"));
+		SV_SendServerCommand(NULL, "print \"%s%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"),SV_ByRconUser(NULL));
 		return;
 	}
 
-	SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+	SV_DropClient( cl, va("%s%s", SV_GetStripEdString("SVINGAME","WAS_KICKED"), SV_ByRconUser(NULL)));	// "was kicked" );
 	cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 }
 
@@ -541,7 +565,7 @@ static void SV_Kick_f( void ) {
 				if( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
 					continue;
 				}
-				SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+				SV_DropClient( cl, va("%s%s", SV_GetStripEdString("SVINGAME", "WAS_KICKED"), SV_ByRconUser(NULL)));	// "was kicked" );
 				cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 			}
 		}
@@ -553,7 +577,7 @@ static void SV_Kick_f( void ) {
 				if( cl->netchan.remoteAddress.type != NA_BOT ) {
 					continue;
 				}
-				SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+				SV_DropClient( cl, va("%s%s", SV_GetStripEdString("SVINGAME", "WAS_KICKED"), SV_ByRconUser(NULL)));	// "was kicked" );
 				cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 			}
 		}
@@ -561,11 +585,11 @@ static void SV_Kick_f( void ) {
 	}
 	if( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
 //		SV_SendServerCommand(NULL, "print \"%s\"", "Cannot kick host player\n");
-		SV_SendServerCommand(NULL, "print \"%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"));
+		SV_SendServerCommand(NULL, "print \"%s%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"),SV_ByRconUser(NULL));
 		return;
 	}
 
-	SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+	SV_DropClient( cl, va("%s%s",SV_GetStripEdString("SVINGAME", "WAS_KICKED"),SV_ByRconUser(NULL)));	// "was kicked" );
 	cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 }
 
@@ -596,11 +620,11 @@ static void SV_KickNum_f( void ) {
 	}
 	if( cl->netchan.remoteAddress.type == NA_LOOPBACK ) {
 //		SV_SendServerCommand(NULL, "print \"%s\"", "Cannot kick host player\n");
-		SV_SendServerCommand(NULL, "print \"%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"));
+		SV_SendServerCommand(NULL, "print \"%s%s\"", SV_GetStripEdString("SVINGAME","CANNOT_KICK_HOST"), SV_ByRconUser(NULL));
 		return;
 	}
 
-	SV_DropClient( cl, SV_GetStripEdString("SVINGAME","WAS_KICKED"));	// "was kicked" );
+	SV_DropClient( cl, va("%s%s",SV_GetStripEdString("SVINGAME", "WAS_KICKED"),SV_ByRconUser(NULL)));	// "was kicked" );
 	cl->lastPacketTime = svs.time;	// in case there is a funny zombie
 }
 
@@ -890,6 +914,8 @@ SV_KillServer
 =================
 */
 static void SV_KillServer_f( void ) {
+
+	SV_PrintRconUser("Server killed by %s", qtrue);
 	SV_Shutdown( "killserver" );
 }
 

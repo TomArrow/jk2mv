@@ -1,5 +1,6 @@
 
 #include "server.h"
+#include "../qcommon/levenshtein.h"
 
 serverStatic_t	svs;				// persistant server info
 server_t		sv;					// local server
@@ -15,6 +16,7 @@ cvar_t	*sv_trueRandomSeed;		// generate a truly random seed for game module. 1 =
 cvar_t	*sv_timeout;			// seconds without any message
 cvar_t	*sv_zombietime;			// seconds to sink messages after disconnect
 cvar_t	*sv_rconPassword;		// password for remote server commands
+cvar_t	*sv_rconUser;
 cvar_t	*sv_privatePassword;	// password for the privateClient slots
 cvar_t	*sv_allowDownload;
 cvar_t	*mv_httpdownloads;
@@ -816,7 +818,33 @@ void SVC_RemoteCommand( netadr_t from, msg_t *msg ) {
 
 	// start redirecting all print outputs to the packet
 	svs.redirectAddress = from;
-	Com_BeginRedirect (sv_outputbuf, SV_OUTPUTBUF_LENGTH, SV_FlushRedirect, qfalse);
+
+	if (svs.clients) {
+		int			i,bestMatch=0,match;
+		client_t	*cl = svs.clients, *originator = NULL;
+
+		for (i = 0; i < sv_maxclients->integer; i++,cl++) {
+			if (cl->state == CS_FREE) {
+				continue;
+			}
+			if (!NET_CompareBaseAdr(from, cl->netchan.remoteAddress)) {
+				continue;
+			}
+			match = levenshtein("Padawan", cl->name);
+			match = MIN(strlen(cl->name),match);
+			if (match > bestMatch || !originator) {
+				originator = cl;
+				bestMatch = match;
+			}
+		}
+		if (originator) {
+			Cvar_Set("rconUser", va("%s (%d)", originator->name, (int)(originator-svs.clients)));
+		}
+		else {
+			Cvar_Set("rconUser", "");
+		}
+	}
+	Com_BeginRedirect (sv_outputbuf, SV_OUTPUTBUF_LENGTH, SV_FlushRedirect, qfalse);	
 
 	if ( !strlen( sv_rconPassword->string ) ) {
 		Com_Printf ("No rconpassword set.\n");
@@ -830,7 +858,8 @@ void SVC_RemoteCommand( netadr_t from, msg_t *msg ) {
 		Cmd_Execute ();
 	}
 
-	Com_EndRedirect ();
+	Com_EndRedirect (); 
+	Cvar_Set("rconUser", "");
 }
 
 bool SVC_AddCrossServerCommandSubscriber(netadr_t addr) {

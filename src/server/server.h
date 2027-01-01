@@ -429,6 +429,7 @@ extern	cvar_t	*sv_trueRandomSeed; // generate a truly random seed for game modul
 extern	cvar_t	*sv_timeout;
 extern	cvar_t	*sv_zombietime;
 extern	cvar_t	*sv_rconPassword;
+extern	cvar_t	*sv_rconUser;
 extern	cvar_t	*sv_privatePassword;
 extern	cvar_t	*sv_allowDownload;
 extern	cvar_t	*mv_httpdownloads;
@@ -621,6 +622,8 @@ const char* SV_ConvertHexColors(const char* input, qboolean NT);
 // sv_ccmds.c
 //
 void SV_Heartbeat_f( void );
+const char* SV_ByRconUser(const char* normal);
+void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon);
 
 void SV_RecordDemo(client_t* cl, char* demoName, qboolean clip, qboolean limitPastMS, unsigned int pastMS);
 void SV_StopRecordDemo(client_t* client,demoInfo_t* demo, qboolean clip);

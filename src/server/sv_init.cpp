@@ -1218,6 +1218,7 @@ void SV_Init (void) {
 	// server vars
 	sv_rconPassword = Cvar_Get ("rconPassword", "", CVAR_TEMP );
 	sv_privatePassword = Cvar_Get ("sv_privatePassword", "", CVAR_TEMP );
+	sv_rconUser = Cvar_Get ("rconUser", "", CVAR_TEMP | CVAR_ROM | CVAR_NORESTART | CVAR_INTERNAL | CVAR_VM_NOWRITE);
 	sv_fps = Cvar_Get ("sv_fps", "100", CVAR_ARCHIVE | CVAR_SERVERINFO);
 	sv_gameFps = Cvar_Get ("sv_gameFps", "0", CVAR_ARCHIVE | CVAR_SERVERINFO);
 	sv_gameFpsAllowIrregular = Cvar_Get ("sv_gameFpsAllowIrregular", "0", CVAR_ARCHIVE | CVAR_SERVERINFO);

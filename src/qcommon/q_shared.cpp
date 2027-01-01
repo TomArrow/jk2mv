@@ -1276,7 +1276,7 @@ FIXME: make this buffer size safe someday
 ============
 */
 #define	MAX_VA_STRING	32000
-#define MAX_VA_BUFFERS 4
+#define MAX_VA_BUFFERS 8
 
 char * QDECL va(PRINTF_FORMAT_STRING const char *format, ...) {
 	va_list		argptr;
