@@ -21,13 +21,13 @@ const char* SV_ByRconUser(const char* normal) {
 		return va(" by %s", sv_rconUser->string);
 	}
 }
-void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon) {
-	const char* msg;
+void SV_PrintRconUser(const char* start, qboolean onlyIfRcon) {
+	const char* who;
 	if (sv_rconUser->string[0] == '\0' && onlyIfRcon) {
 		return;
 	}
-	msg = va(mask, sv_rconUser->string[0] == '\0' ? "admin" : sv_rconUser->string);
-	SV_SendServerCommand(NULL, "print \"%s\n\"", msg);
+	who = sv_rconUser->string[0] == '\0' ? "admin" : sv_rconUser->string;
+	SV_SendServerCommand(NULL, "print \"%s by %s\n\"", start, who);
 }
 
 
@@ -209,7 +209,7 @@ static void SV_Map_f( void ) {
 		return;
 	}
 
-	SV_PrintRconUser("Map change was initialized by %s", qtrue);
+	SV_PrintRconUser("Map change was initialized", qtrue);
 
 	// force latched values to get set
 	Cvar_Get ("g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH );
@@ -309,7 +309,7 @@ static void SV_MapRestart_f( void ) {
 		delay = 5;
 	}
 
-	SV_PrintRconUser("Map restart was initialized by %s",qtrue);
+	SV_PrintRconUser("Map restart was initialized",qtrue);
 
 	if( delay && (!Cvar_VariableValue("g_doWarmup") || Cvar_VariableValue("g_gametype") == GT_TOURNAMENT) ) {
 		sv.restartTime = sv.time + delay * 1000;
@@ -915,7 +915,7 @@ SV_KillServer
 */
 static void SV_KillServer_f( void ) {
 
-	SV_PrintRconUser("Server killed by %s", qtrue);
+	SV_PrintRconUser("Server killed", qtrue);
 	SV_Shutdown( "killserver" );
 }
 

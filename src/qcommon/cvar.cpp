@@ -17,7 +17,7 @@ static	cvar_t*		hashTable[FILE_HASH_SIZE];
 
 extern	cvar_t* sv_rconUser; 
 const char* SV_ByRconUser(const char* normal);
-void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon); 
+void SV_PrintRconUser(const char* start, qboolean onlyIfRcon);
 
 cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force);
 
@@ -332,7 +332,7 @@ cvar_t *Cvar_Get( const char *var_name, const char *var_value, int flags, qboole
 	var->resetString = CopyString( var_value );
 
 	if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
-		SV_PrintRconUser(va("Cvar %s was created and set to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+		SV_PrintRconUser(va("Cvar %s was created and set to '%s'", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string), qtrue);
 	}
 
 	// link the variable in
@@ -441,7 +441,7 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 			var->modified = qtrue;
 			var->modificationCount++;
 			if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
-				SV_PrintRconUser(va("Cvar %s was unlatched back to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+				SV_PrintRconUser(va("Cvar %s was unlatched back to '%s'", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string), qtrue);
 			}
 		}
 
@@ -487,7 +487,7 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 			var->modified = qtrue;
 			var->modificationCount++; 
 			if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
-				SV_PrintRconUser(va("Cvar %s was latched to '%s' by %s", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->latchedString, "%s"), qtrue);
+				SV_PrintRconUser(va("Cvar %s was latched to '%s'", var->name, (var->flags & CVAR_INTERNAL) ? "(hidden)" : var->latchedString), qtrue);
 			}
 			return var;
 		}
@@ -536,7 +536,7 @@ cvar_t *Cvar_Set2( const char *var_name, const char *value, qboolean force, qboo
 #endif
 
 	if (com_sv_running && com_sv_running->integer && sv_rconUser && var != sv_rconUser && sv_rconUser->string[0]) {
-		SV_PrintRconUser(va("Cvar %s was changed to '%s' by %s",var->name,(var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string, "%s"), qtrue);
+		SV_PrintRconUser(va("Cvar %s was changed to '%s'",var->name,(var->flags & CVAR_INTERNAL) ? "(hidden)" : var->string), qtrue);
 	}
 
 	return var;

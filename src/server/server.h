@@ -623,7 +623,7 @@ const char* SV_ConvertHexColors(const char* input, qboolean NT);
 //
 void SV_Heartbeat_f( void );
 const char* SV_ByRconUser(const char* normal);
-void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon);
+void SV_PrintRconUser(const char* start, qboolean onlyIfRcon);
 
 void SV_RecordDemo(client_t* cl, char* demoName, qboolean clip, qboolean limitPastMS, unsigned int pastMS);
 void SV_StopRecordDemo(client_t* client,demoInfo_t* demo, qboolean clip);
