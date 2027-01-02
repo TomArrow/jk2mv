@@ -820,7 +820,7 @@ void SVC_RemoteCommand( netadr_t from, msg_t *msg ) {
 	svs.redirectAddress = from;
 
 	if (svs.clients) {
-		int			i,bestMatch=0,match;
+		int			i,bestMatch=0,match,matchport = INT_MIN;
 		client_t	*cl = svs.clients, *originator = NULL;
 
 		for (i = 0; i < sv_maxclients->integer; i++,cl++) {
@@ -832,9 +832,10 @@ void SVC_RemoteCommand( netadr_t from, msg_t *msg ) {
 			}
 			match = levenshtein("Padawan", cl->name);
 			match = MIN(strlen(cl->name),match);
-			if (match > bestMatch || !originator) {
+			if (!originator || match > bestMatch && ((cl->netchan.remoteAddress.port == from.port) == (matchport == from.port)) || cl->netchan.remoteAddress.port == from.port && matchport != from.port) {
 				originator = cl;
 				bestMatch = match;
+				matchport = cl->netchan.remoteAddress.port;
 			}
 		}
 		if (originator) {
