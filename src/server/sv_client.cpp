@@ -1231,6 +1231,9 @@ const char* SV_ConvertHexColors(const char* input, qboolean NT) {
 			float closestColorDistance = 999999999999.0f;
 			int chosenColor = 7;
 			for (int i = 0; i < colorCount; i++) {
+				if (i == 'y' || i == 'Y' || i == 'x' || i == 'X') {
+					continue; // this is gonna cause issues for the client himself otherwise
+				}
 				VectorSubtract(colorTable[i], colorVec, colorVecDiff);
 				float distanceHere = VectorLength(colorVecDiff);
 				if (distanceHere < closestColorDistance) {
