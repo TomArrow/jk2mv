@@ -27,7 +27,7 @@ void SV_PrintRconUser(const char* mask, qboolean onlyIfRcon) {
 		return;
 	}
 	msg = va(mask, sv_rconUser->string[0] == '\0' ? "admin" : sv_rconUser->string);
-	SV_SendServerCommand(NULL, va("print \"%s\n\"",msg));
+	SV_SendServerCommand(NULL, "print \"%s\n\"", msg);
 }
 
 
